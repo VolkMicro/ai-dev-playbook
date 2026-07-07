@@ -1,76 +1,126 @@
 # AI Dev Playbook
 
-A reusable, **vendor-neutral** kit for running AI coding agents on large projects so
-development stays optimal in **cost (tokens), speed, and convenience**. Works across
-machines and across agents (Claude Code today, Cursor / Codex / Copilot / Aider tomorrow).
+**Короткими словами:** это готовый набор правил и файлов, который делает так, чтобы
+ИИ-помощник (Claude Code, Cursor, Copilot и т.п.) работал на вашем проекте **дёшево,
+быстро и предсказуемо** — особенно если проект большой (сотни тысяч / миллионы строк кода).
 
-It bundles two things you can reuse on every future project:
+Вы копируете этот набор в свой проект — и ИИ-агент сразу знает, как себя вести:
+что читать, что не читать, какие команды запускать, где не сжигать лишние деньги (токены).
 
-1. **The playbook** — 37 practices, unanimously agreed by a 7-role audit panel
-   (developers, architect, eng-manager, product, business, DevOps, QA).
-2. **The audit process** — the multi-agent workflow that produced the playbook,
-   re-runnable for any new project/topic.
+> 🇬🇧 The instruction files themselves (`AGENTS.md`, templates) are in English on purpose —
+> that's what the AI agents read. This README is the human onboarding guide.
 
-## Quick start on a NEW project
+---
+
+## Зачем это вообще нужно
+
+Когда ИИ-агент работает с большим проектом, он по умолчанию пытается «прочитать всё».
+Это медленно, дорого (каждый прочитанный файл = потраченные токены = деньги) и приводит
+к ошибкам. Мы собрали и **проверили аудитом из 7 ролей** (разработчики, архитектор,
+менеджеры, бизнес, DevOps, QA) набор из 37 практик, которые это чинят. Главный принцип:
+
+> **Давать ИИ только нужный кусок контекста, а не весь код.**
+
+Полное обоснование и все 37 практик — в [`playbook/PLAYBOOK.md`](playbook/PLAYBOOK.md).
+
+## Для кого
+
+- Для любого, кто **начинает новый проект** и хочет сразу настроить ИИ-агента правильно.
+- Для команд, которые хотят **единые правила** работы с ИИ во всех репозиториях.
+- Работает с **любым** ИИ-агентом (не привязано к одному вендору) — см. ниже.
+
+---
+
+## Что лежит в репозитории (по-простому)
+
+| Файл / папка | Что это и зачем |
+|---|---|
+| **`README.md`** | Этот файл — с чего начать. |
+| **`AGENTS.md`** | Главный файл с правилами для ИИ. Его читают все агенты (Claude, Cursor, Copilot, Codex, Aider). **Это единый источник правды.** |
+| **`CLAUDE.md`** | Тонкая «переходка» для Claude Code — просто ссылается на `AGENTS.md`, чтобы не дублировать. |
+| **`playbook/PLAYBOOK.md`** | Полный плейбук: все 37 практик с эффектом на стоимость/скорость/удобство и ссылками на источники. |
+| **`playbook/CROSS-AGENT.md`** | Таблица «одно и то же понятие в разных ИИ» — например, как «сбросить контекст» называется в Claude, Cursor, Copilot. |
+| **`templates/`** | Заготовки файлов, которые копируются в **ваш новый проект** (стартовый `AGENTS.md`, настройки, хук фильтрации логов тестов). |
+| **`bootstrap.ps1` / `bootstrap.sh`** | Скрипты, которые одной командой копируют заготовки из `templates/` в ваш проект. `.ps1` — для Windows, `.sh` — для macOS/Linux. |
+| **`adapters/README.md`** | Как подключить к проекту не-Claude агентов (Cursor, Copilot, Codex, Aider). |
+| **`.claude/skills/apply-dev-playbook/`** | «Навык» для Claude Code: говоришь «примени плейбук» — он сам настроит проект. |
+| **`.claude/workflows/dev-optimization-audit.js`** | Тот самый аудит-процесс из 7 ролей, который можно **запустить заново** под ваш конкретный проект. |
+
+---
+
+## Как пользоваться — 3 сценария
+
+### Сценарий 1. Настроить новый проект (самое частое)
 
 ```bash
-# 1. Get the kit (clone once per machine, or add as a submodule/subtree)
-git clone <this-repo-url> ~/ai-dev-playbook
+# 1. Скачать этот набор к себе (один раз на компьютер)
+git clone https://github.com/VolkMicro/ai-dev-playbook.git
 
-# 2. Scaffold a new project from the templates
+# 2. Развернуть заготовки в свой проект:
 #    Windows (PowerShell):
-~/ai-dev-playbook/bootstrap.ps1 -Target C:\path\to\new-project
-#    macOS/Linux:
-~/ai-dev-playbook/bootstrap.sh /path/to/new-project
+./ai-dev-playbook/bootstrap.ps1 -Target C:\путь\к\проекту
+#    macOS / Linux:
+./ai-dev-playbook/bootstrap.sh /путь/к/проекту
 
-# 3. Open the project in your agent and say:
-#    "Read AGENTS.md and apply the dev playbook to this project."
+# 3. Открыть проект в своём ИИ-агенте и написать ему:
+#    «Прочитай AGENTS.md и примени dev-плейбук к этому проекту»
 ```
 
-The bootstrap copies `AGENTS.md`, `CLAUDE.md`, and `.claude/` (settings + hooks)
-into the target, then you fill in the project-specific routing.
+После этого в вашем проекте появятся `AGENTS.md`, `CLAUDE.md` и папка `.claude/`
+с настройками. Останется заполнить в `AGENTS.md` пару строк про ваш проект
+(там помечено `TODO`).
 
-## Reuse across different AI agents
+### Сценарий 2. Просто почитать правила
 
-Everything real lives in **`AGENTS.md`** — the widest-supported cross-agent standard.
-Each agent's native file just points at it. See `playbook/CROSS-AGENT.md` for the
-concept→tool mapping and `adapters/README.md` for per-agent setup.
+Откройте [`playbook/PLAYBOOK.md`](playbook/PLAYBOOK.md) — это полный справочник практик.
+Ничего устанавливать не нужно.
 
-Because the source of truth is plain Markdown + plain scripts in **git**, it is not
-tied to any one AI. Switching vendors = changing the thin adapter, not the playbook.
+### Сценарий 3. Прогнать аудит заново под свой проект (нужен Claude Code)
 
-## Re-run the audit for a new project (Claude Code)
+Если хотите не готовый плейбук, а свежий разбор именно под вашу ситуацию — запустите
+встроенный процесс (7 ролей исследуют интернет и договариваются до единого решения):
 
 ```
 Workflow({ name: 'dev-optimization-audit',
-           args: { topic: 'a 2M-LOC Go monorepo, team of 20', language: 'English' } })
+           args: { topic: 'монолит на Go, 2 млн строк, команда 20 человек',
+                   language: 'Russian' } })
 ```
 
-It re-researches the web, re-runs the 7-role panel, and writes a fresh consensus
-playbook tailored to that project. (The workflow script also runs standalone —
-see `.claude/workflows/dev-optimization-audit.js`.)
+---
 
-## Layout
+## Почему это работает с любым ИИ (не только Claude)
 
-```
-AGENTS.md                     cross-agent hub (the router + non-negotiables)
-CLAUDE.md                     thin, imports AGENTS.md
-playbook/
-  PLAYBOOK.md                 full adopted playbook
-  CROSS-AGENT.md              concept → tool mapping
-templates/                    files to copy into a new project
-  AGENTS.md                   starter memory file for the new project
-  .claude/settings.json       deny-rules, model tiering, hook wiring
-  .claude/hooks/…             test-output filter (shows every FAIL/ERROR)
-adapters/README.md            Cursor / Codex / Copilot / Aider setup
-bootstrap.ps1 / bootstrap.sh  scaffold a target project
-.claude/
-  skills/apply-dev-playbook/  "apply the playbook here" (Claude Code)
-  workflows/…                 re-runnable audit panel
-```
+Все настоящие правила лежат в **`AGENTS.md`** — это открытый стандарт, который
+понимают почти все современные ИИ-агенты. Файлы конкретных инструментов
+(`CLAUDE.md`, `.cursor/rules`, `.github/copilot-instructions.md` и т.д.) — это
+тонкие ссылки на `AGENTS.md`. Поэтому:
 
-## Keeping it current
+> Меняете ИИ-инструмент → меняется только маленький файл-переходник, а сам плейбук остаётся.
 
-The playbook is a living document. When a practice proves out (or fails) on a real
-project, update `playbook/PLAYBOOK.md` via PR, bump the date, and note the evidence.
-Re-run the audit workflow when the toolchain shifts materially.
+Как подключить конкретный инструмент — в [`adapters/README.md`](adapters/README.md).
+
+---
+
+## Частые вопросы
+
+**«Токены» — это что?**
+Единицы, которыми измеряется объём текста, который ИИ читает и пишет. Больше токенов =
+дороже и медленнее. Весь плейбук — про то, как тратить их разумно.
+
+**Мне обязательно уметь программировать, чтобы этим пользоваться?**
+Нет. Скопировали набор в проект, сказали агенту «примени плейбук» — дальше он сам.
+
+**Это что-то ломает в проекте?**
+Нет. Добавляются только файлы с правилами и настройками (`AGENTS.md`, `.claude/`).
+Код проекта не трогается. `bootstrap` не перезаписывает существующие файлы без флага `--force`.
+
+**Как обновлять правила у всей команды?**
+Подключите набор как git-submodule и делайте `git pull` — обновления прилетят во все проекты.
+
+---
+
+## Поддержка и развитие
+
+Плейбук — живой документ. Если практика подтвердилась (или провалилась) на реальном
+проекте — обновите [`playbook/PLAYBOOK.md`](playbook/PLAYBOOK.md) через Pull Request,
+проставьте дату и коротко опишите, что показал опыт.
