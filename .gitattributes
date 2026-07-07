@@ -1,0 +1,8 @@
+# Keep shell scripts LF so they run on macOS/Linux even when authored on Windows.
+*.sh text eol=lf
+# Markdown, JS, JSON: normalize to LF in the repo.
+*.md text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+# PowerShell is fine either way; leave to platform.
+*.ps1 text
