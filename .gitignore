@@ -1,0 +1,7 @@
+# Local agent state / scratch — never commit
+.claude/settings.local.json
+*.local.json
+.DS_Store
+Thumbs.db
+
+# Do NOT ignore the shared kit itself: AGENTS.md, CLAUDE.md, templates/, .claude/skills, .claude/workflows
